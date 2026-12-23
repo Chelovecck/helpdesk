@@ -55,7 +55,7 @@ export default function ApplicationFormPage() {
 
       {error && <div className="alert alert--error">{error}</div>}
 
-      <form className="card form" onSubmit={handleSubmit}>
+      <form className="form-card form" onSubmit={handleSubmit}>
         <label className="field">
           <span>Тема заявки *</span>
           <input

@@ -21,7 +21,7 @@ export const CATEGORY_OPTIONS = [
   { value: 'other', label: 'Другое' },
 ]
 
-const dateFormatter = new Intl.DateTimeFormat('ru-RU', {
+const dateTimeFormatter = new Intl.DateTimeFormat('ru-RU', {
   day: '2-digit',
   month: 'short',
   year: 'numeric',
@@ -29,11 +29,24 @@ const dateFormatter = new Intl.DateTimeFormat('ru-RU', {
   minute: '2-digit',
 })
 
+const shortDateFormatter = new Intl.DateTimeFormat('ru-RU', {
+  day: '2-digit',
+  month: 'short',
+})
+
 export function formatDateTime(value) {
   if (!value) return '—'
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return '—'
-  return dateFormatter.format(date)
+  return dateTimeFormatter.format(date)
+}
+
+/** Короткая дата для таблиц: «13 дек.». */
+export function formatDate(value) {
+  if (!value) return '—'
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return '—'
+  return shortDateFormatter.format(date)
 }
 
 export function labelOf(options, value) {

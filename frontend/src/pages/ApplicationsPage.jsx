@@ -7,7 +7,7 @@ import {
   CATEGORY_OPTIONS,
   PRIORITY_OPTIONS,
   STATUS_OPTIONS,
-  formatDateTime,
+  formatDate,
   labelOf,
 } from '../lib/options'
 
@@ -86,148 +86,145 @@ export default function ApplicationsPage() {
   }
 
   return (
-    <div className="stack">
+    <div>
       <div className="page-head">
         <div>
           <h1>{isStaff ? 'Все заявки' : 'Мои заявки'}</h1>
-          <p className="page-head__subtitle">
-            {loading ? 'Загружаем…' : `Всего найдено: ${data.count}`}
-          </p>
+          <div className="page-head__subtitle">
+            {loading ? 'Загружаем…' : `Найдено: ${data.count}`}
+          </div>
         </div>
         <Link to="/applications/new" className="btn btn--primary">
-          + Создать заявку
+          Создать заявку
         </Link>
       </div>
 
-      <div className="card filters">
-        <div className="filters__row">
-          <label className="field field--grow">
-            <span>Поиск</span>
+      <div className="filters">
+        <input
+          className="input filters__search"
+          aria-label="Поиск"
+          placeholder="Поиск по теме, описанию, автору"
+          value={searchInput}
+          onChange={(e) => setSearchInput(e.target.value)}
+        />
+
+        <select
+          className="input"
+          aria-label="Статус"
+          value={params.get('status') || ''}
+          onChange={(e) => setFilter('status', e.target.value)}
+        >
+          <option value="">Статус: все</option>
+          {STATUS_OPTIONS.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+
+        <select
+          className="input"
+          aria-label="Приоритет"
+          value={params.get('priority') || ''}
+          onChange={(e) => setFilter('priority', e.target.value)}
+        >
+          <option value="">Приоритет: все</option>
+          {PRIORITY_OPTIONS.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+
+        <select
+          className="input"
+          aria-label="Категория"
+          value={params.get('category') || ''}
+          onChange={(e) => setFilter('category', e.target.value)}
+        >
+          <option value="">Категория: все</option>
+          {CATEGORY_OPTIONS.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+
+        {isStaff && (
+          <label className="checkbox">
             <input
-              className="input"
-              placeholder="Тема, описание или автор…"
-              value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
+              type="checkbox"
+              checked={params.get('assigned_to') === 'me'}
+              onChange={(e) => setFilter('assigned_to', e.target.checked ? 'me' : '')}
             />
+            Только мои
           </label>
+        )}
 
-          <label className="field">
-            <span>Статус</span>
-            <select className="input" value={params.get('status') || ''} onChange={(e) => setFilter('status', e.target.value)}>
-              <option value="">Все</option>
-              {STATUS_OPTIONS.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <label className="field">
-            <span>Приоритет</span>
-            <select className="input" value={params.get('priority') || ''} onChange={(e) => setFilter('priority', e.target.value)}>
-              <option value="">Все</option>
-              {PRIORITY_OPTIONS.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <label className="field">
-            <span>Категория</span>
-            <select className="input" value={params.get('category') || ''} onChange={(e) => setFilter('category', e.target.value)}>
-              <option value="">Все</option>
-              {CATEGORY_OPTIONS.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
-
-        <div className="filters__row filters__row--end">
-          {isStaff && (
-            <label className="checkbox">
-              <input
-                type="checkbox"
-                checked={params.get('assigned_to') === 'me'}
-                onChange={(e) => setFilter('assigned_to', e.target.checked ? 'me' : '')}
-              />
-              <span>Только мои в работе</span>
-            </label>
-          )}
-          {hasFilters && (
-            <button type="button" className="btn btn--ghost btn--sm" onClick={resetFilters}>
-              Сбросить фильтры
-            </button>
-          )}
-        </div>
+        {hasFilters && (
+          <button type="button" className="btn btn--ghost btn--sm" onClick={resetFilters}>
+            Сбросить
+          </button>
+        )}
       </div>
 
       {error && <div className="alert alert--error">{error}</div>}
 
-      <div className="card card--table">
-        <div className="table-wrap">
-          <table className="table">
-            <thead>
-              <tr>
-                <th>№</th>
-                <th>Тема</th>
-                <th>Приоритет</th>
-                <th>Статус</th>
-                <th className="col-author">Автор</th>
-                <th className="col-assignee">Исполнитель</th>
-                <th>Создана</th>
-              </tr>
-            </thead>
-            <tbody>
-              {loading &&
-                Array.from({ length: 4 }).map((_, index) => (
-                  <tr key={`skeleton-${index}`} className="table__skeleton-row">
-                    <td colSpan={7}>
-                      <span className="skeleton-line" />
-                    </td>
-                  </tr>
-                ))}
+      <div className="table-wrap">
+        <table className="table">
+          <thead>
+            <tr>
+              <th>№</th>
+              <th>Тема</th>
+              <th>Приоритет</th>
+              <th>Статус</th>
+              <th>Исполнитель</th>
+              <th>Создана</th>
+            </tr>
+          </thead>
+          <tbody>
+            {loading &&
+              Array.from({ length: 4 }).map((_, index) => (
+                <tr key={`skeleton-${index}`} className="table__skeleton-row">
+                  <td colSpan={6}>
+                    <span className="skeleton-line" />
+                  </td>
+                </tr>
+              ))}
 
-              {!loading &&
-                data.results.map((item) => (
-                  <tr key={item.id} onClick={() => navigate(`/applications/${item.id}`)}>
-                    <td className="table__id">#{item.id}</td>
-                    <td>
-                      <Link to={`/applications/${item.id}`} className="table__title">
-                        {item.title}
-                      </Link>
-                      <span className="table__hint">{labelOf(CATEGORY_OPTIONS, item.category)}</span>
-                    </td>
-                    <td>
-                      <PriorityBadge value={item.priority} label={item.priority_display} />
-                    </td>
-                    <td>
-                      <StatusBadge value={item.status} label={item.status_display} />
-                    </td>
-                    <td className="col-author">{item.created_by?.full_name}</td>
-                    <td className="col-assignee">{item.assigned_to?.full_name || '—'}</td>
-                    <td className="table__date">{formatDateTime(item.created_at)}</td>
-                  </tr>
-                ))}
-            </tbody>
-          </table>
-        </div>
-
-        {!loading && data.results.length === 0 && (
-          <div className="empty-state">
-            <h3>Заявок не найдено</h3>
-            <p>Измените фильтры или создайте новую заявку.</p>
-            <Link to="/applications/new" className="btn btn--primary btn--sm">
-              Создать заявку
-            </Link>
-          </div>
-        )}
+            {!loading &&
+              data.results.map((item) => (
+                <tr key={item.id} onClick={() => navigate(`/applications/${item.id}`)}>
+                  <td className="table__id">{item.id}</td>
+                  <td>
+                    <Link to={`/applications/${item.id}`} className="table__title">
+                      {item.title}
+                    </Link>
+                    <span className="table__hint">{labelOf(CATEGORY_OPTIONS, item.category)}</span>
+                  </td>
+                  <td>
+                    <PriorityBadge value={item.priority} label={item.priority_display} />
+                  </td>
+                  <td>
+                    <StatusBadge value={item.status} label={item.status_display} />
+                  </td>
+                  <td>{item.assigned_to?.full_name || '—'}</td>
+                  <td className="table__date">{formatDate(item.created_at)}</td>
+                </tr>
+              ))}
+          </tbody>
+        </table>
       </div>
+
+      {!loading && data.results.length === 0 && (
+        <div className="empty-state">
+          <h3>Заявок не найдено</h3>
+          <p>Измените фильтры или создайте новую заявку.</p>
+          <Link to="/applications/new" className="btn btn--primary btn--sm">
+            Создать заявку
+          </Link>
+        </div>
+      )}
 
       {totalPages > 1 && (
         <div className="pagination">

@@ -59,16 +59,18 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="auth-page auth-page--single">
-      <section className="auth-card auth-card--wide">
-        <h2>Регистрация</h2>
-        <p className="auth-card__subtitle">
-          Создайте учётную запись сотрудника, чтобы отправлять заявки в ИТ-отдел.
-        </p>
+    <div className="auth-page">
+      <main className="auth-box auth-box--wide">
+        <Link to="/login" className="auth-brand">
+          HelpDesk
+        </Link>
+
+        <h1>Регистрация</h1>
+        <p className="auth-box__lead">Создайте учётную запись сотрудника, чтобы отправлять заявки в ИТ-отдел.</p>
 
         {error && <div className="alert alert--error">{error}</div>}
 
-        <form onSubmit={handleSubmit} className="form">
+        <form className="form" onSubmit={handleSubmit}>
           <div className="form-grid">
             <label className="field">
               <span>Имя пользователя *</span>
@@ -140,15 +142,15 @@ export default function RegisterPage() {
             </label>
           </div>
 
-          <button type="submit" className="btn btn--primary btn--block" disabled={submitting}>
+          <button type="submit" className="btn btn--primary btn--block auth-submit" disabled={submitting}>
             {submitting ? 'Создаём…' : 'Создать учётную запись'}
           </button>
         </form>
 
-        <p className="auth-card__footer">
+        <p className="auth-footer">
           Уже есть аккаунт? <Link to="/login">Войти</Link>
         </p>
-      </section>
+      </main>
     </div>
   )
 }

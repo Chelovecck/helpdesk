@@ -4,7 +4,7 @@ import { extractError } from '../api/client'
 import { useAuth } from '../context/AuthContext'
 
 const DEMO_ACCOUNTS = [
-  { username: 'admin', password: 'admin12345', role: 'Суперпользователь' },
+  { username: 'admin', password: 'admin12345', role: 'Суперадминистратор' },
   { username: 'sysadmin', password: 'sysadmin12345', role: 'Системный администратор' },
   { username: 'user', password: 'user12345', role: 'Пользователь' },
 ]
@@ -41,30 +41,17 @@ export default function LoginPage() {
 
   return (
     <div className="auth-page">
-      <section className="auth-hero">
-        <div className="auth-hero__brand">
-          <span className="brand__mark">HD</span>
-          <strong>HelpDesk</strong>
-        </div>
-        <h1>Заявки системному администратору — в одном окне</h1>
-        <p>
-          Регистрируйте обращения, отслеживайте статусы и получайте решения. Прозрачный процесс для
-          сотрудников и удобная очередь для администраторов.
-        </p>
-        <ul className="auth-hero__list">
-          <li>Единый реестр заявок с приоритетами и категориями</li>
-          <li>Назначение исполнителя и контроль сроков</li>
-          <li>Дашборд с оперативной статистикой</li>
-        </ul>
-      </section>
+      <main className="auth-box">
+        <Link to="/login" className="auth-brand">
+          HelpDesk
+        </Link>
 
-      <section className="auth-card">
-        <h2>Вход в систему</h2>
-        <p className="auth-card__subtitle">Используйте корпоративную учётную запись</p>
+        <h1>Вход в систему</h1>
+        <p className="auth-box__lead">Заявки системному администратору</p>
 
         {error && <div className="alert alert--error">{error}</div>}
 
-        <form onSubmit={handleSubmit} className="form">
+        <form className="form" onSubmit={handleSubmit}>
           <label className="field">
             <span>Имя пользователя</span>
             <input
@@ -89,32 +76,32 @@ export default function LoginPage() {
             />
           </label>
 
-          <button type="submit" className="btn btn--primary btn--block" disabled={submitting}>
+          <button type="submit" className="btn btn--primary btn--block auth-submit" disabled={submitting}>
             {submitting ? 'Входим…' : 'Войти'}
           </button>
         </form>
 
-        <p className="auth-card__footer">
+        <p className="auth-footer">
           Нет учётной записи? <Link to="/register">Зарегистрироваться</Link>
         </p>
 
-        <div className="demo-box">
-          <span className="demo-box__title">Демо-доступы (нажмите, чтобы подставить)</span>
-          <div className="demo-box__list">
+        <div className="auth-divider">
+          Демо-доступ
+          <div className="demo-row">
             {DEMO_ACCOUNTS.map((account) => (
               <button
                 key={account.username}
                 type="button"
                 className="demo-chip"
+                title={account.role}
                 onClick={() => setForm({ username: account.username, password: account.password })}
               >
-                <strong>{account.username}</strong>
-                <span>{account.role}</span>
+                {account.username}
               </button>
             ))}
           </div>
         </div>
-      </section>
+      </main>
     </div>
   )
 }

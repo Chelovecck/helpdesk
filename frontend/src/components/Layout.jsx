@@ -12,48 +12,35 @@ export default function Layout({ children }) {
 
   return (
     <div className="app-shell">
-      <header className="topbar">
-        <div className="topbar__inner">
-          <NavLink to="/applications" className="brand">
-            <span className="brand__mark">HD</span>
-            <span className="brand__text">
-              <strong>HelpDesk</strong>
-              <small>заявки системному администратору</small>
-            </span>
+      <aside className="sidebar">
+        <NavLink to="/applications" className="sidebar__brand">
+          HelpDesk
+        </NavLink>
+
+        <nav className="sidebar__nav">
+          <NavLink to="/applications" end className="sidebar__link">
+            Заявки
           </NavLink>
-
-          <nav className="main-nav">
-            <NavLink to="/applications" end className="main-nav__link">
-              Заявки
+          <NavLink to="/applications/new" className="sidebar__link">
+            Новая заявка
+          </NavLink>
+          {isStaff && (
+            <NavLink to="/dashboard" className="sidebar__link">
+              Дашборд
             </NavLink>
-            <NavLink to="/applications/new" className="main-nav__link">
-              Новая заявка
-            </NavLink>
-            {isStaff && (
-              <NavLink to="/dashboard" className="main-nav__link">
-                Дашборд
-              </NavLink>
-            )}
-          </nav>
+          )}
+        </nav>
 
-          <div className="user-box">
-            <div className="user-box__info">
-              <span className="user-box__name">{user?.full_name || user?.username}</span>
-              <span className="user-box__role">{isStaff ? 'Системный администратор' : 'Пользователь'}</span>
-            </div>
-            <button type="button" className="btn btn--ghost btn--sm" onClick={handleLogout}>
-              Выйти
-            </button>
-          </div>
+        <div className="sidebar__user">
+          <strong>{user?.full_name || user?.username}</strong>
+          <span className="sidebar__role">{isStaff ? 'Системный администратор' : 'Пользователь'}</span>
+          <button type="button" className="sidebar__logout" onClick={handleLogout}>
+            Выйти
+          </button>
         </div>
-      </header>
+      </aside>
 
-      <main className="page">{children}</main>
-
-      <footer className="footer">
-        <span>Информационная система регистрации и обработки заявок</span>
-        <span>React · Django REST · PostgreSQL</span>
-      </footer>
+      <main className="main">{children}</main>
     </div>
   )
 }

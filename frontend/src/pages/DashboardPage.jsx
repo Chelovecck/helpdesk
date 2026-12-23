@@ -2,15 +2,14 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import api, { extractError } from '../api/client'
 import { PriorityBadge, StatusBadge } from '../components/Badges'
-import { formatDateTime } from '../lib/options'
 
-const STAT_CARDS = [
-  { key: 'total', label: 'Всего заявок', tone: 'tone--neutral', status: '' },
-  { key: 'new', label: 'Новые', tone: 'tone--blue', status: 'new' },
-  { key: 'in_progress', label: 'В обработке', tone: 'tone--amber', status: 'in_progress' },
-  { key: 'resolved', label: 'Решённые', tone: 'tone--green', status: 'resolved' },
-  { key: 'closed', label: 'Закрытые', tone: 'tone--gray', status: 'closed' },
-  { key: 'rejected', label: 'Отклонённые', tone: 'tone--red', status: 'rejected' },
+const STAT_CELLS = [
+  { key: 'total', label: 'Всего', status: '' },
+  { key: 'new', label: 'Новые', status: 'new' },
+  { key: 'in_progress', label: 'В обработке', status: 'in_progress' },
+  { key: 'resolved', label: 'Решённые', status: 'resolved' },
+  { key: 'closed', label: 'Закрытые', status: 'closed' },
+  { key: 'rejected', label: 'Отклонённые', status: 'rejected' },
 ]
 
 export default function DashboardPage() {
@@ -57,88 +56,67 @@ export default function DashboardPage() {
   }, [])
 
   return (
-    <div className="stack">
+    <div>
       <div className="page-head">
         <div>
-          <h1>Дашборд администратора</h1>
-          <p className="page-head__subtitle">Оперативная картина по обращениям</p>
+          <h1>Дашборд</h1>
+          <div className="page-head__subtitle">Оперативная картина по обращениям</div>
         </div>
-        <Link to="/applications" className="btn btn--ghost">
+        <Link to="/applications" className="link-muted">
           Открыть реестр
         </Link>
       </div>
 
       {error && <div className="alert alert--error">{error}</div>}
 
-      <div className="stats-grid">
-        {STAT_CARDS.map((card) => (
+      <div className="stats-strip">
+        {STAT_CELLS.map((cell) => (
           <Link
-            key={card.key}
-            to={card.status ? `/applications?status=${card.status}` : '/applications'}
-            className={`stat-card ${card.tone}`}
+            key={cell.key}
+            to={cell.status ? `/applications?status=${cell.status}` : '/applications'}
+            className="stat-cell"
           >
-            <span className="stat-card__value">{loading || !stats ? '—' : stats[card.key]}</span>
-            <span className="stat-card__label">{card.label}</span>
+            <div className="stat-cell__value">{loading || !stats ? '—' : stats[cell.key]}</div>
+            <div className="stat-cell__label">{cell.label}</div>
           </Link>
         ))}
       </div>
 
-      <div className="dashboard-grid">
-        <section className="card">
-          <div className="card__head">
-            <h2 className="card__title">Последние заявки</h2>
-            <Link to="/applications" className="link-muted">
-              Все →
+      <h2 className="section-title">Последние заявки</h2>
+
+      {loading ? (
+        <div className="skeleton-block list-block" />
+      ) : latest.length === 0 ? (
+        <p className="muted list-block">Заявок пока нет.</p>
+      ) : (
+        <div className="list">
+          {latest.map((item) => (
+            <Link key={item.id} to={`/applications/${item.id}`} className="list-row">
+              <span className="list-row__id">{item.id}</span>
+              <span className="list-row__title">{item.title}</span>
+              <StatusBadge value={item.status} label={item.status_display} />
             </Link>
-          </div>
+          ))}
+        </div>
+      )}
 
-          {loading ? (
-            <div className="skeleton-block" />
-          ) : latest.length === 0 ? (
-            <p className="muted">Заявок пока нет.</p>
-          ) : (
-            <ul className="mini-list">
-              {latest.map((item) => (
-                <li key={item.id}>
-                  <Link to={`/applications/${item.id}`} className="mini-list__row">
-                    <span className="mini-list__id">#{item.id}</span>
-                    <span className="mini-list__title">{item.title}</span>
-                    <StatusBadge value={item.status} label={item.status_display} />
-                    <span className="mini-list__date">{formatDateTime(item.created_at)}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
+      <h2 className="section-title">У меня в работе</h2>
 
-        <section className="card">
-          <div className="card__head">
-            <h2 className="card__title">У меня в работе</h2>
-            <Link to="/applications?assigned_to=me&status=in_progress" className="link-muted">
-              Все →
+      {loading ? (
+        <div className="skeleton-block list-block" />
+      ) : myWork.length === 0 ? (
+        <p className="muted list-block">Нет назначенных заявок в работе.</p>
+      ) : (
+        <div className="list">
+          {myWork.map((item) => (
+            <Link key={item.id} to={`/applications/${item.id}`} className="list-row">
+              <span className="list-row__id">{item.id}</span>
+              <span className="list-row__title">{item.title}</span>
+              <PriorityBadge value={item.priority} label={item.priority_display} />
             </Link>
-          </div>
-
-          {loading ? (
-            <div className="skeleton-block" />
-          ) : myWork.length === 0 ? (
-            <p className="muted">Нет назначенных заявок в работе.</p>
-          ) : (
-            <ul className="mini-list">
-              {myWork.map((item) => (
-                <li key={item.id}>
-                  <Link to={`/applications/${item.id}`} className="mini-list__row">
-                    <span className="mini-list__id">#{item.id}</span>
-                    <span className="mini-list__title">{item.title}</span>
-                    <PriorityBadge value={item.priority} label={item.priority_display} />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-      </div>
+          ))}
+        </div>
+      )}
     </div>
   )
 }

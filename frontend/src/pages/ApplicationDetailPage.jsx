@@ -131,21 +131,15 @@ export default function ApplicationDetailPage() {
   }
 
   return (
-    <div className="stack">
+    <div>
+      <Link to="/applications" className="back-link">
+        ← К списку заявок
+      </Link>
+
       <div className="page-head">
         <div>
-          <Link to="/applications" className="back-link">
-            ← К списку заявок
-          </Link>
-          <div className="detail-title">
-            <span className="detail-title__id">#{application.id}</span>
-            <h1>{application.title}</h1>
-          </div>
-          <div className="detail-badges">
-            <StatusBadge value={application.status} label={application.status_display} />
-            <PriorityBadge value={application.priority} label={application.priority_display} />
-            <span className="chip">{labelOf(CATEGORY_OPTIONS, application.category)}</span>
-          </div>
+          <h1>{application.title}</h1>
+          <div className="page-head__subtitle">Заявка №{application.id}</div>
         </div>
 
         {isStaff && application.assigned_to?.id !== user?.id && (
@@ -159,25 +153,18 @@ export default function ApplicationDetailPage() {
       {notice && <div className="alert alert--success">{notice}</div>}
 
       <div className="detail-grid">
-        <div className="stack">
-          <section className="card">
-            <h2 className="card__title">Описание проблемы</h2>
-            <p className="description-text">{application.description}</p>
-          </section>
+        <div className="detail-main">
+          <p className="description-text">{application.description}</p>
 
-          <section className="card">
-            <h2 className="card__title">Решение</h2>
-            {application.resolution ? (
+          {application.resolution && (
+            <section className="detail-section">
+              <h2>Решение</h2>
               <p className="description-text">{application.resolution}</p>
-            ) : (
-              <p className="muted">Пока нет комментария администратора.</p>
-            )}
-          </section>
+            </section>
+          )}
 
           {isStaff && (
-            <form className="card form" onSubmit={handleSave}>
-              <h2 className="card__title">Обработка заявки</h2>
-
+            <form className="form detail-section" onSubmit={handleSave}>
               <div className="form-grid">
                 <label className="field">
                   <span>Статус</span>
@@ -214,15 +201,14 @@ export default function ApplicationDetailPage() {
               <label className="field">
                 <span>Комментарий / решение</span>
                 <textarea
-                  className="input textarea"
-                  rows={4}
-                  placeholder="Опишите выполненные действия и результат"
+                  className="input"
+                  placeholder="Что сделано и какой результат"
                   value={form.resolution}
                   onChange={(e) => setForm((prev) => ({ ...prev, resolution: e.target.value }))}
                 />
               </label>
 
-              <div className="form-actions">
+              <div className="form-actions form-actions--start">
                 <button type="submit" className="btn btn--primary" disabled={saving}>
                   {saving ? 'Сохраняем…' : 'Сохранить изменения'}
                 </button>
@@ -231,9 +217,24 @@ export default function ApplicationDetailPage() {
           )}
         </div>
 
-        <aside className="card detail-side">
-          <h2 className="card__title">Информация</h2>
+        <aside className="detail-aside">
           <dl className="meta-list">
+            <div>
+              <dt>Статус</dt>
+              <dd>
+                <StatusBadge value={application.status} label={application.status_display} />
+              </dd>
+            </div>
+            <div>
+              <dt>Приоритет</dt>
+              <dd>
+                <PriorityBadge value={application.priority} label={application.priority_display} />
+              </dd>
+            </div>
+            <div>
+              <dt>Категория</dt>
+              <dd>{labelOf(CATEGORY_OPTIONS, application.category)}</dd>
+            </div>
             <div>
               <dt>Автор</dt>
               <dd>{application.created_by?.full_name}</dd>
@@ -241,18 +242,6 @@ export default function ApplicationDetailPage() {
             <div>
               <dt>Исполнитель</dt>
               <dd>{application.assigned_to?.full_name || 'Не назначен'}</dd>
-            </div>
-            <div>
-              <dt>Категория</dt>
-              <dd>{labelOf(CATEGORY_OPTIONS, application.category)}</dd>
-            </div>
-            <div>
-              <dt>Приоритет</dt>
-              <dd>{application.priority_display}</dd>
-            </div>
-            <div>
-              <dt>Статус</dt>
-              <dd>{application.status_display}</dd>
             </div>
             <div>
               <dt>Создана</dt>
