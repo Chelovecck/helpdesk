@@ -41,7 +41,7 @@ export function formatDateTime(value) {
   return dateTimeFormatter.format(date)
 }
 
-/** Короткая дата для таблиц: «13 дек.». */
+// 13 дек.
 export function formatDate(value) {
   if (!value) return '—'
   const date = new Date(value)

@@ -1,8 +1,7 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
-// Фронтенд обращается к Django через прокси, поэтому cookie-сессия и CSRF
-// работают как при одном источнике (same-origin).
+// прокси на Django: cookie и CSRF работают как на одном источнике
 export default defineConfig({
   plugins: [react()],
   server: {

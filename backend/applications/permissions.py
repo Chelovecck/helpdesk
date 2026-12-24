@@ -2,9 +2,7 @@ from rest_framework import permissions
 
 
 class IsOwnerOrStaff(permissions.BasePermission):
-    """
-    Разрешить доступ владельцу заявки или сотруднику (is_staff / суперпользователю).
-    """
+    """Владелец заявки или staff."""
 
     def has_object_permission(self, request, view, obj):
         if request.user and (request.user.is_staff or request.user.is_superuser):
@@ -13,7 +11,7 @@ class IsOwnerOrStaff(permissions.BasePermission):
 
 
 class IsStaff(permissions.BasePermission):
-    """Только для сотрудников отдела ИТ / системных администраторов."""
+    """Только staff."""
 
     def has_permission(self, request, view):
         return bool(request.user and request.user.is_authenticated and (request.user.is_staff or request.user.is_superuser))

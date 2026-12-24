@@ -1,8 +1,4 @@
-"""Создание демонстрационных пользователей и заявок.
-
-Использование:
-    python manage.py seed_demo
-"""
+"""Демо-данные: пользователи и заявки."""
 
 from django.contrib.auth.models import User
 from django.core.management.base import BaseCommand

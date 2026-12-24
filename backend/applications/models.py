@@ -3,7 +3,7 @@ from django.db import models
 
 
 class Application(models.Model):
-    """Заявка (тикет) пользователя."""
+    """Заявка."""
 
     class Category(models.TextChoices):
         HARDWARE = "hardware", "Железо / Оборудование"

@@ -46,7 +46,7 @@ export default function ApplicationsPage() {
     setParams({})
   }
 
-  // Поиск с задержкой, чтобы не дёргать API на каждое нажатие
+  // задержка поиска
   useEffect(() => {
     const current = params.get('search') || ''
     if (searchInput === current) return undefined

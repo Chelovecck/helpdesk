@@ -57,7 +57,7 @@ class ApplicationSerializer(serializers.ModelSerializer):
 
 
 class ApplicationStatusSerializer(serializers.ModelSerializer):
-    """Сериализатор только для изменения статуса/назначения/решения администратором."""
+    """Изменение статуса, исполнителя и решения."""
 
     class Meta:
         model = Application

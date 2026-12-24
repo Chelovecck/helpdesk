@@ -10,9 +10,7 @@ from .models import Application
 from .permissions import IsOwnerOrStaff, IsStaff
 from .serializers import ApplicationSerializer, ApplicationStatusSerializer, UserSerializer
 
-
 class AuthViewSet(viewsets.ViewSet):
-    """Аутентификация через сессии (login/logout/user)."""
 
     permission_classes = []
 
@@ -43,12 +41,9 @@ class AuthViewSet(viewsets.ViewSet):
 
     @action(detail=False, methods=["get"], url_path="csrf", permission_classes=[])
     def csrf(self, request):
-        """Выдает CSRF-токен и устанавливает cookie для SPA-клиента."""
         return Response({"csrfToken": get_token(request)}, status=status.HTTP_200_OK)
 
-
 class RegisterViewSet(viewsets.ViewSet):
-    """Регистрация обычного пользователя."""
 
     permission_classes = []
 
@@ -74,9 +69,7 @@ class RegisterViewSet(viewsets.ViewSet):
         )
         return Response(UserSerializer(user).data, status=status.HTTP_201_CREATED)
 
-
 class ApplicationViewSet(viewsets.ModelViewSet):
-    """CRUD заявок с ролевой фильтрацией."""
 
     queryset = Application.objects.all().select_related("created_by", "assigned_to")
     serializer_class = ApplicationSerializer
@@ -87,7 +80,7 @@ class ApplicationViewSet(viewsets.ModelViewSet):
         user = self.request.user
         if not user.is_authenticated:
             return qs.none()
-        # Сотрудник видит все заявки, обычный пользователь — только свои.
+        # staff видит все, остальные — свои
         if not (user.is_staff or user.is_superuser):
             qs = qs.filter(created_by=user)
 
@@ -125,7 +118,6 @@ class ApplicationViewSet(viewsets.ModelViewSet):
         serializer.save(created_by=self.request.user)
 
     def update(self, request, *args, **kwargs):
-        """Возвращает полный объект после изменения (а не только status/assignee)."""
         partial = kwargs.pop("partial", False)
         instance = self.get_object()
         serializer = self.get_serializer(instance, data=request.data, partial=partial)
@@ -135,7 +127,6 @@ class ApplicationViewSet(viewsets.ModelViewSet):
 
     @action(detail=True, methods=["post"], url_path="take")
     def take(self, request, pk=None):
-        """Системный администратор берет заявку в работу."""
         application = self.get_object()
         if not (request.user.is_staff or request.user.is_superuser):
             return Response({"detail": "Недостаточно прав."}, status=status.HTTP_403_FORBIDDEN)
@@ -146,7 +137,6 @@ class ApplicationViewSet(viewsets.ModelViewSet):
 
     @action(detail=False, methods=["get"], url_path="stats")
     def stats(self, request):
-        """Краткая статистика для дашборда администратора."""
         if not (request.user.is_staff or request.user.is_superuser):
             return Response({"detail": "Недостаточно прав."}, status=status.HTTP_403_FORBIDDEN)
         qs = Application.objects.all()
@@ -162,7 +152,6 @@ class ApplicationViewSet(viewsets.ModelViewSet):
 
     @action(detail=False, methods=["get"], url_path="assignees")
     def assignees(self, request):
-        """Список системных администраторов для назначения исполнителя."""
         if not (request.user.is_staff or request.user.is_superuser):
             return Response({"detail": "Недостаточно прав."}, status=status.HTTP_403_FORBIDDEN)
         users = User.objects.filter(is_staff=True).order_by("first_name", "username")
