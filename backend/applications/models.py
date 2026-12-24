@@ -1,9 +1,7 @@
 from django.contrib.auth.models import User
 from django.db import models
 
-
 class Application(models.Model):
-    """Заявка."""
 
     class Category(models.TextChoices):
         HARDWARE = "hardware", "Железо / Оборудование"

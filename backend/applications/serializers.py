@@ -3,7 +3,6 @@ from rest_framework import serializers
 
 from .models import Application
 
-
 class UserSerializer(serializers.ModelSerializer):
     full_name = serializers.SerializerMethodField(read_only=True)
 
@@ -14,7 +13,6 @@ class UserSerializer(serializers.ModelSerializer):
 
     def get_full_name(self, obj):
         return obj.get_full_name() or obj.username
-
 
 class ApplicationSerializer(serializers.ModelSerializer):
     created_by = UserSerializer(read_only=True)
@@ -55,9 +53,7 @@ class ApplicationSerializer(serializers.ModelSerializer):
         validated_data["created_by"] = self.context["request"].user
         return super().create(validated_data)
 
-
 class ApplicationStatusSerializer(serializers.ModelSerializer):
-    """Изменение статуса, исполнителя и решения."""
 
     class Meta:
         model = Application
